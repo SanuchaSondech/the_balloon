@@ -1,0 +1,24 @@
+{
+  "name": "theballoon",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "assets": "python tools/convert_png_to_webp.py --update",
+    "assets:force": "python tools/convert_png_to_webp.py --force",
+    "screen": "python tools/create_screen.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.1.4"
+  }
+}
