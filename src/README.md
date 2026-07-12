@@ -1,33 +1,33 @@
-# Source-code guide
+# คู่มือโค้ดใน src
 
-This project uses TypeScript, but screen code is deliberately written in a
-plain JavaScript-like style: named functions, early `return` checks, and small
-methods with one job each.
+โปรเจกต์นี้ใช้ TypeScript แต่ตั้งใจเขียนโค้ดของ Screen ให้คล้าย JavaScript:
+ใช้ฟังก์ชันที่มีชื่อชัดเจน, เช็กเงื่อนไขด้วย `return` ตั้งแต่ต้น และแยก
+เมธอดให้แต่ละอันมีหน้าที่เดียว
 
 ```text
 src/
-  acts/       Content that belongs to a specific act and screen.
-  game/       Phaser game configuration and the Scene list.
-  shared/     Reusable behavior: background loops, click, hold and drag.
-  main.ts     Starts Phaser using game/config.ts.
-  style.css   Sizes the web page and canvas; it does not draw the game.
+  acts/       เนื้อหาที่เป็นของ Act และ Screen นั้นโดยเฉพาะ
+  game/       การตั้งค่า Phaser และรายชื่อ Scene ของเกม
+  shared/     ระบบใช้ซ้ำ: พื้นหลัง, dialog, click, hold และ drag
+  main.ts     จุดเริ่มเกม ใช้การตั้งค่าจาก game/config.ts
+  style.css   จัดขนาดหน้าเว็บและ canvas ไม่ได้วาดตัวเกม
 ```
 
-## A screen folder
+## โฟลเดอร์ของ Screen
 
-`acts/act-0/screen-1/` is the example to copy for a new screen.
+`acts/act-0/screen-1/` คือตัวอย่างที่ใช้เป็นต้นแบบสำหรับ Screen ใหม่
 
-- `assets.ts` contains URLs of its images.
-- `layout.ts` contains positions and values that a designer may adjust.
-- `Screen1Scene.ts` loads the images and contains only that screen's behavior.
+- `assets.ts` เก็บ URL ของรูปที่ Screen นี้ใช้
+- `layout.ts` เก็บตำแหน่งและค่าที่ผู้ออกแบบแก้ได้
+- `Screen1Scene.ts` โหลดรูปและเก็บพฤติกรรมของ Screen นี้เท่านั้น
 
-Read a Scene in this order: `preload()` loads files, `create()` makes visible
-objects, and `update()` runs every game frame. The balloon uses
-`speed × elapsed time`, so it stays equally fast on different devices.
+อ่าน Scene ตามลำดับนี้: `preload()` โหลดไฟล์, `create()` สร้างวัตถุที่เห็น
+และ `update()` ทำงานทุก frame ของเกม การขยับแบบ `ความเร็ว × เวลาที่ผ่านไป`
+ทำให้วัตถุเคลื่อนที่เร็วเท่ากันในอุปกรณ์ต่างกัน
 
-## Debugging a running game
+## ตรวจเกมขณะรัน
 
-When running `npm run dev`, open Browser DevTools with `F12` and use:
+เมื่อรัน `npm run dev` ให้เปิด Browser DevTools ด้วย `F12` แล้วใช้:
 
 ```js
 gameDebug.report();
@@ -35,19 +35,26 @@ gameDebug.listObjects();
 gameDebug.listScenes();
 ```
 
-These commands exist only in development. They show objects still inside a
-Scene and the number of active tweens, which helps find objects that were not
-destroyed after use.
+คำสั่งเหล่านี้มีเฉพาะตอนพัฒนา ใช้ดู object ที่ยังอยู่ใน Scene และจำนวน
+tween ที่ทำงานอยู่ เพื่อช่วยหา object ที่ลืม `destroy()` หลังใช้งาน
 
-## Hover outline
+## เงา hover
 
-The asset converter creates `balloon-hover.webp` beside `balloon.webp`. Load
-both images, create the outline first (so it is behind the real object), then:
+สร้างเงา hover เฉพาะเมื่อวัตถุนั้นต้องใช้:
 
-```ts
-enableHoverOutline(balloon, balloonHover, { color: 0xffd700 });
+```powershell
+npm run hover -- art-source/acts/act-0/screens/screen-1/balloon.png
 ```
 
-The color uses hexadecimal RGB: `0xffd700` is gold and `0xffffff` is white.
-The pre-rendered outline simply becomes visible while the pointer is over the
-object. It is immediate and does not use a glow shader.
+คำสั่งนี้สร้าง `balloon-hover.webp` ให้โหลดไฟล์เงานี้และสร้างก่อนรูปจริง
+เพื่อให้มันอยู่ด้านหลัง จากนั้นใช้:
+
+```ts
+enableHoverShadow(this, balloon, balloonHover, {
+  color: 0x8b0000,
+});
+```
+
+สีเขียนแบบ hexadecimal RGB: `0xffd700` คือทอง และ `0xffffff` คือขาว
+เงาที่สร้างล่วงหน้าจะถูกแสดงเมื่อ pointer อยู่เหนือวัตถุ จึงตอบสนองทันที
+และไม่ใช้ glow shader โดยจะ fade เข้าและออกภายใน 300 ms

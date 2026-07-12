@@ -12,14 +12,9 @@ import sys
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    from PIL import Image
 except ImportError:
     sys.exit("Pillow is required. Install it with: python -m pip install Pillow")
-
-
-# Keep this equal to the padding value in src/shared/interactions/hover.ts.
-HOVER_PADDING = 12
-HOVER_OUTLINE_WIDTH = 6
 
 
 def parse_args() -> argparse.Namespace:
@@ -84,49 +79,6 @@ def convert(source: Path, target: Path, crop_box: tuple[int, int, int, int], qua
     print(f"Converted: {source} -> {target}")
 
 
-def make_hover_target(target: Path) -> Path:
-    return target.with_name(f"{target.stem}-hover{target.suffix}")
-
-
-def create_hover_outline(
-    source: Path,
-    crop_box: tuple[int, int, int, int],
-    hover_target: Path,
-) -> None:
-    """Create a white, outer-only outline without using a runtime shader."""
-    with Image.open(source) as opened_image:
-        image = opened_image.convert("RGBA")
-        cropped_image = image.crop(crop_box)
-        alpha = cropped_image.getchannel("A")
-
-    binary_alpha = alpha.point(lambda value: 255 if value > 0 else 0)
-    padded_size = (
-        binary_alpha.width + HOVER_PADDING * 2,
-        binary_alpha.height + HOVER_PADDING * 2,
-    )
-    padded_alpha = Image.new("L", padded_size, 0)
-    padded_alpha.paste(binary_alpha, (HOVER_PADDING, HOVER_PADDING))
-
-    # Close small gaps before filling. This ignores fine interior line details.
-    closed_alpha = padded_alpha.filter(ImageFilter.MaxFilter(15))
-    closed_alpha = closed_alpha.filter(ImageFilter.MinFilter(15))
-
-    # Flood-fill the outside. Everything left is the object's outer silhouette.
-    silhouette = closed_alpha.copy()
-    ImageDraw.floodfill(silhouette, (0, 0), 128)
-    silhouette = silhouette.point(lambda value: 0 if value == 128 else 255)
-
-    filter_size = HOVER_OUTLINE_WIDTH * 2 + 1
-    expanded_silhouette = silhouette.filter(ImageFilter.MaxFilter(filter_size))
-    outline_alpha = ImageChops.subtract(expanded_silhouette, silhouette)
-
-    outline = Image.new("RGBA", padded_size, (255, 255, 255, 0))
-    outline.putalpha(outline_alpha)
-    hover_target.parent.mkdir(parents=True, exist_ok=True)
-    outline.save(hover_target, "WEBP", lossless=True, method=6)
-    print(f"Created hover outline: {hover_target}")
-
-
 def append_crop_report(report_path: Path, rows: list[dict[str, object]], dry_run: bool) -> None:
     if dry_run:
         print(f"Would update report: {report_path}")
@@ -161,7 +113,6 @@ def main() -> int:
         return 1
 
     converted = 0
-    hover_outlines_created = 0
     skipped = 0
     report_rows: list[dict[str, object]] = []
 
@@ -207,28 +158,9 @@ def main() -> int:
         else:
             skipped += 1
 
-        # Backgrounds do not need a hover outline. Every other image gets one;
-        # it costs disk space only until a Scene actually loads that hover file.
-        if not keep_full_canvas:
-            hover_target = make_hover_target(target)
-            should_create_hover = needs_conversion(
-                source,
-                hover_target,
-                args.update,
-                args.force,
-            )
-
-            if should_create_hover:
-                if args.dry_run:
-                    print(f"Would create hover outline: {hover_target}")
-                else:
-                    create_hover_outline(source, crop_box, hover_target)
-                hover_outlines_created += 1
-
     append_crop_report(args.report, report_rows, args.dry_run)
     action = "Would convert" if args.dry_run else "Converted"
     print(f"{action} {converted} image file(s); skipped {skipped} existing image file(s).")
-    print(f"Created {hover_outlines_created} hover outline file(s).")
     return 0
 
 

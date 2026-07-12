@@ -1,17 +1,17 @@
-# Screen code structure
+# โครงสร้างโค้ดของ Screen
 
-Each playable screen owns its layout, assets and behavior:
+Screen ที่เล่นได้แต่ละหน้าเป็นเจ้าของ layout, assets และพฤติกรรมของตัวเอง
 
 ```text
 acts/
   act-0/
-    background.ts              # Shared act background frames
+    background.ts              # เฟรมพื้นหลังที่ใช้ร่วมกันใน Act
     screen-1/
-      assets.ts                # URLs for this screen only
-      layout.ts                # Object positions / screen-specific values
-      Screen1Scene.ts          # Loading and gameplay behavior
+      assets.ts                # URL รูปที่ใช้เฉพาะ Screen นี้
+      layout.ts                # ตำแหน่งและค่าที่ปรับได้เฉพาะ Screen
+      Screen1Scene.ts          # การโหลดและพฤติกรรมการเล่น
 ```
 
-To add a screen, run `npm run screen -- act-0 screen-2` instead of copying
-files yourself. Then register its Scene in `src/game/config.ts`. Put general
-interactions in `src/shared/interactions/`: `click.ts`, `hold.ts`, or `drag.ts`.
+เพิ่ม Screen ใหม่ด้วย `npm run screen -- act-0 screen-2` แทนการ copy ไฟล์เอง
+จากนั้นเพิ่ม Scene ใน `src/game/config.ts` ส่วน interaction ใช้ซ้ำให้อยู่ใน
+`src/shared/interactions/` เช่น `click.ts`, `hold.ts` หรือ `drag.ts`

@@ -1,45 +1,73 @@
 import Phaser from 'phaser';
 
-type HoverOutlineOptions = {
+type HoverShadowOptions = {
   color: number;
   padding?: number;
 };
 
+const FADE_DURATION = 300;
+
 /**
- * Shows a pre-made outline image behind an already-interactive object.
- * It has no shader effect, so showing and hiding it is immediate.
+ * Shows a pre-rendered soft shadow behind an already-interactive object.
+ * The shadow texture has a built-in alpha gradient, so no shader is needed.
  */
-export function enableHoverOutline(
+export function enableHoverShadow(
+  scene: Phaser.Scene,
   target: Phaser.GameObjects.Image,
-  outline: Phaser.GameObjects.Image,
-  options: HoverOutlineOptions,
+  shadow: Phaser.GameObjects.Image,
+  options: HoverShadowOptions,
 ): void {
-  let padding = 12;
+  let padding = 24;
 
   if (options.padding !== undefined) {
     padding = options.padding;
   }
-  outline.setTint(options.color);
-  outline.setVisible(false);
 
-  function alignOutline(): void {
-    outline.setPosition(
+  shadow.setTint(options.color);
+  shadow.setAlpha(0);
+  shadow.setVisible(false);
+
+  function alignShadow(): void {
+    shadow.setPosition(
       target.x - padding * target.scaleX,
       target.y - padding * target.scaleY,
     );
-    outline.setScale(target.scaleX, target.scaleY);
+    shadow.setScale(target.scaleX, target.scaleY);
   }
 
-  function showOutline(): void {
-    alignOutline();
-    outline.setVisible(true);
+  function hideShadowAfterFade(): void {
+    shadow.setVisible(false);
   }
 
-  function hideOutline(): void {
-    outline.setVisible(false);
+  function showShadow(): void {
+    // The real object keeps its original color. Only the shadow is colored.
+    target.clearTint();
+    alignShadow();
+    shadow.setVisible(true);
+
+    scene.tweens.killTweensOf(shadow);
+    scene.tweens.add({
+      targets: shadow,
+      alpha: 1,
+      duration: FADE_DURATION,
+      ease: 'Linear',
+    });
   }
 
-  target.on('pointerover', showOutline);
-  target.on('pointerout', hideOutline);
-  target.on('pointerdown', hideOutline);
+  function hideShadow(): void {
+    target.clearTint();
+
+    scene.tweens.killTweensOf(shadow);
+    scene.tweens.add({
+      targets: shadow,
+      alpha: 0,
+      duration: FADE_DURATION,
+      ease: 'Linear',
+      onComplete: hideShadowAfterFade,
+    });
+  }
+
+  target.on('pointerover', showShadow);
+  target.on('pointerout', hideShadow);
+  target.on('pointerdown', hideShadow);
 }

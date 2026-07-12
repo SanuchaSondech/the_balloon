@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "assets": "python tools/convert_png_to_webp.py --update",
     "assets:force": "python tools/convert_png_to_webp.py --force",
+    "hover": "python tools/create_hover.py",
     "screen": "python tools/create_screen.py"
   },
   "keywords": [],
