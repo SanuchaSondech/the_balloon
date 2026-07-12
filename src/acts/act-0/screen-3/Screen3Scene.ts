@@ -9,6 +9,8 @@ import {
 import { NormalDialogController } from '../../../shared/dialogs/normal';
 import { enableDrag } from '../../../shared/interactions/drag';
 import { enableHoverShadow } from '../../../shared/interactions/hover';
+import { transitionWithFade } from '../../../shared/navigation/transitionWithFade';
+import { getActTexts } from '../texts';
 import { screen3Assets } from './assets';
 import { screen3Layout } from './layout';
 
@@ -53,10 +55,6 @@ export class Screen3Scene extends Phaser.Scene {
   ]);
   private isFlyingToCliff: boolean = false;
   private dialogBox: NormalDialogController;
-  private readonly startDialogMessages: string[] = [
-    '<p>บางครั้งเป๋าหมายก็สูงเกินที่ลูกโป่งลูกเดียวจะรับไว้</p>',
-    '<p>วัตถุสีสันสามารถลากได้</p>',
-  ];
 
   constructor() {
     super('act-0-screen-3');
@@ -96,7 +94,7 @@ export class Screen3Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      this.startDialogMessages,
+      getActTexts().screen3.intro,
     );
   }
 
@@ -214,7 +212,7 @@ export class Screen3Scene extends Phaser.Scene {
     this.attachedBalloons.push(balloon.image);
 
     if (this.attachedBalloons.length === this.balloons.length) {
-      this.flyPlayerToCliff();
+      this.time.delayedCall(500, this.flyPlayerToCliff, [], this);
     }
   }
 
@@ -249,7 +247,7 @@ export class Screen3Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>ฝั่งฝันที่อยู่ไกล ถึงจุดหมายได้ด้วยลูกโป่ง</p>',
+      getActTexts().screen3.arrival,
       this.createNavigateDialog,
       this,
     );
@@ -261,13 +259,13 @@ export class Screen3Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>กดเพื่อไปต่อ</p>',
+      getActTexts().common.continue,
       this.navigateToNextScene,
       this,
     );
   }
 
   private navigateToNextScene(): void {
-    this.scene.restart();
+    transitionWithFade(this, 'act-0-screen-4');
   }
 }

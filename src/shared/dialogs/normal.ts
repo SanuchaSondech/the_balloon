@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getAnimationDuration, getGameSettings } from '../settings/gameSettings';
 
 const CORNER_RADIUS = 18;
 const TEXT_PADDING = 24;
@@ -34,6 +35,8 @@ export class NormalDialogController {
   private inputBlock: DialogInputBlock | undefined;
   private messages: readonly string[] = [];
   private messageIndex: number = 0;
+  private onMessagesComplete: (() => void) | undefined;
+  private messagesCompleteScope: object | undefined;
 
   constructor(private readonly scene: Phaser.Scene) {}
 
@@ -73,6 +76,8 @@ export class NormalDialogController {
     width: number,
     height: number,
     messages: readonly string[],
+    onComplete?: () => void,
+    callbackScope?: object,
   ): void {
     const firstMessage = messages[0];
 
@@ -84,6 +89,8 @@ export class NormalDialogController {
     this.show(x, y, width, height, firstMessage, this.showNextMessage, this);
     this.messages = messages;
     this.messageIndex = 1;
+    this.onMessagesComplete = onComplete;
+    this.messagesCompleteScope = callbackScope;
   }
 
   update(paragraph: string): void {
@@ -97,6 +104,8 @@ export class NormalDialogController {
   destroy(): void {
     this.messages = [];
     this.messageIndex = 0;
+    this.onMessagesComplete = undefined;
+    this.messagesCompleteScope = undefined;
 
     if (this.inputBlock !== undefined) {
       destroyDialogInputZone(
@@ -119,7 +128,15 @@ export class NormalDialogController {
     const message = this.messages[this.messageIndex];
 
     if (message === undefined) {
+      const onComplete = this.onMessagesComplete;
+      const callbackScope = this.messagesCompleteScope;
+
       this.destroy();
+
+      if (onComplete !== undefined) {
+        onComplete.call(callbackScope);
+      }
+
       return;
     }
 
@@ -165,7 +182,7 @@ function createNormalDialog(
   scene.tweens.add({
     targets: container,
     alpha: 1,
-    duration: DIALOG_FADE_DURATION,
+    duration: getAnimationDuration(DIALOG_FADE_DURATION),
     ease: 'Sine.easeOut',
   });
 
@@ -255,7 +272,7 @@ function destroyNormalDialog(dialog: NormalDialog): void {
   dialog.scene.tweens.add({
     targets: dialog.container,
     alpha: 0,
-    duration: DIALOG_FADE_DURATION,
+    duration: getAnimationDuration(DIALOG_FADE_DURATION),
     ease: 'Sine.easeIn',
     onComplete: destroyDialogContainer,
   });
@@ -287,6 +304,11 @@ function startTyping(dialog: NormalDialog, message: string): void {
   stopTyping(dialog);
   dialog.fullMessage = message;
   dialog.text.setText('');
+
+  if (!getGameSettings().animationsEnabled) {
+    dialog.text.setText(message);
+    return;
+  }
 
   const characters = Array.from(message);
   let characterIndex = 0;

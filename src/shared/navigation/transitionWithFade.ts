@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getGameSettings } from '../settings/gameSettings';
 
 /** เปลี่ยน Scene ด้วยการ cross-fade สีดำแบบ ease-in-out */
 export function transitionWithFade(
@@ -11,6 +12,11 @@ export function transitionWithFade(
   }
   scene.input.enabled = false;
 
+  if (!getGameSettings().animationsEnabled) {
+    scene.scene.start(targetSceneKey);
+    return;
+  }
+
   const halfDuration = duration / 2;
 
   scene.cameras.main.fadeOut(halfDuration, 0, 0, 0);
@@ -18,10 +24,9 @@ export function transitionWithFade(
     scene.scene.start(targetSceneKey);
 
     const targetScene = scene.scene.get(targetSceneKey);
+
     if (targetScene) {
-      targetScene.events.once(Phaser.Scenes.Events.CREATE, () => {
-        targetScene.cameras.main.fadeIn(halfDuration, 0, 0, 0);
-      });
+      targetScene.cameras.main.fadeIn(halfDuration, 0, 0, 0);
     }
   });
 }

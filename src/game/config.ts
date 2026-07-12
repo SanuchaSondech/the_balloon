@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { Screen1Scene } from '../acts/act-0/screen-1/Screen1Scene';
 import { Screen2Scene } from '../acts/act-0/screen-2/Screen2Scene';
 import { Screen3Scene } from '../acts/act-0/screen-3/Screen3Scene';
+import { Screen4Scene } from '../acts/act-0/screen-4/Screen4Scene';
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -14,6 +15,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-   scene: [Screen1Scene, Screen2Scene, Screen3Scene],
-  // scene: [Screen3Scene,Screen1Scene, Screen2Scene],
+  scene: [Screen1Scene, Screen2Scene, Screen3Scene, Screen4Scene],
 };

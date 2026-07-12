@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getAnimationDuration } from '../settings/gameSettings';
 
 export type HoverShadowOptions = {
   color: number;
@@ -7,6 +8,20 @@ export type HoverShadowOptions = {
 
 const FADE_DURATION = 300;
 export const DEFAULT_HOVER_PADDING = 24;
+
+/** จัดตำแหน่งและขนาดของภาพ hover shadow ให้ตรงกับภาพจริง */
+export function alignHoverShadow(
+  target: Phaser.GameObjects.Image,
+  shadow: Phaser.GameObjects.Image,
+  padding: number = DEFAULT_HOVER_PADDING,
+): void {
+  shadow.setOrigin(target.originX, target.originY);
+  shadow.setPosition(
+    target.x + padding * target.scaleX * (target.originX * 2 - 1),
+    target.y + padding * target.scaleY * (target.originY * 2 - 1),
+  );
+  shadow.setScale(target.scaleX, target.scaleY);
+}
 
 /**
  * Shows a pre-rendered soft shadow behind an already-interactive object.
@@ -29,12 +44,7 @@ export function enableHoverShadow(
   shadow.setVisible(false);
 
   function alignShadow(): void {
-    shadow.setOrigin(target.originX, target.originY);
-    shadow.setPosition(
-      target.x + padding * target.scaleX * (target.originX * 2 - 1),
-      target.y + padding * target.scaleY * (target.originY * 2 - 1),
-    );
-    shadow.setScale(target.scaleX, target.scaleY);
+    alignHoverShadow(target, shadow, padding);
   }
 
   function hideShadowAfterFade(): void {
@@ -51,7 +61,7 @@ export function enableHoverShadow(
     scene.tweens.add({
       targets: shadow,
       alpha: 1,
-      duration: FADE_DURATION,
+      duration: getAnimationDuration(FADE_DURATION),
       ease: 'Linear',
     });
   }
@@ -63,7 +73,7 @@ export function enableHoverShadow(
     scene.tweens.add({
       targets: shadow,
       alpha: 0,
-      duration: FADE_DURATION,
+      duration: getAnimationDuration(FADE_DURATION),
       ease: 'Linear',
       onComplete: hideShadowAfterFade,
     });
@@ -98,12 +108,7 @@ export function enableHoverShadowGroup(
     target: Phaser.GameObjects.Image,
     shadow: Phaser.GameObjects.Image,
   ): void {
-    shadow.setOrigin(target.originX, target.originY);
-    shadow.setPosition(
-      target.x + padding * target.scaleX * (target.originX * 2 - 1),
-      target.y + padding * target.scaleY * (target.originY * 2 - 1),
-    );
-    shadow.setScale(target.scaleX, target.scaleY);
+    alignHoverShadow(target, shadow, padding);
   }
 
   function showAllShadows(): void {
@@ -118,7 +123,7 @@ export function enableHoverShadowGroup(
       scene.tweens.add({
         targets: shadow,
         alpha: 1,
-        duration: FADE_DURATION,
+        duration: getAnimationDuration(FADE_DURATION),
         ease: 'Linear',
       });
     }
@@ -133,7 +138,7 @@ export function enableHoverShadowGroup(
     scene.tweens.add({
       targets: shadow,
       alpha: 0,
-      duration: FADE_DURATION,
+      duration: getAnimationDuration(FADE_DURATION),
       ease: 'Linear',
       onComplete: hideShadowAfterFade,
     });

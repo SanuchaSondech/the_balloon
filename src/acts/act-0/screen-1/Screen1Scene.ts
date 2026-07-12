@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { act0Background } from '../background';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
+import { getAnimationDuration } from '../../../shared/settings/gameSettings';
 import { createLayoutImage } from '../../../shared/images/createLayoutImage';
 import { transitionWithFade } from '../../../shared/navigation/transitionWithFade';
 import { enableClick } from '../../../shared/interactions/click';
 import { enableHoverShadow } from '../../../shared/interactions/hover';
 import { NormalDialogController } from '../../../shared/dialogs/normal';
+import { getActTexts } from '../texts';
 import { screen1Assets } from './assets';
 import { screen1Layout } from './layout';
 
@@ -27,10 +29,6 @@ export class Screen1Scene extends Phaser.Scene {
 
   // The full balloon flight takes four seconds.
   private readonly balloonFlightDuration: number = 3000;
-  private readonly dialogMessages: string[] = [
-    '<p>ลูกโป่งทำได้แค่ลอย...</p>',
-    '<p>กดที่วัตถุสีสันเพื่อปฏิสัมพันธ์</p>',
-  ];
 
   constructor() {
     super('act-0-screen-1');
@@ -67,7 +65,7 @@ export class Screen1Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      this.dialogMessages,
+      getActTexts().screen1.intro,
     );
   }
 
@@ -120,7 +118,7 @@ export class Screen1Scene extends Phaser.Scene {
     this.tweens.add({
       targets: balloon,
       y: -balloon.displayHeight,
-      duration: this.balloonFlightDuration,
+      duration: getAnimationDuration(this.balloonFlightDuration),
       ease: 'Sine.easeIn',
       onComplete: this.finishBalloonFlight,
       callbackScope: this,
@@ -131,7 +129,7 @@ export class Screen1Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>ลูกโป่งลอยขึ้นไปแล้ว...</p>',
+      getActTexts().screen1.balloonFlying,
       this.dialogBox.destroy,
       this.dialogBox,
     );
@@ -166,7 +164,7 @@ export class Screen1Scene extends Phaser.Scene {
     this.tweens.add({
       targets: this.gameName,
       alpha: 1,
-      duration: 1500,
+      duration: getAnimationDuration(1500),
       ease: 'Sine.easeOut',
     });
 
@@ -180,7 +178,7 @@ export class Screen1Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>กดเพื่อไปต่อ</p>',
+      getActTexts().common.continue,
       this.navigateToNextScene,
       this,
     );

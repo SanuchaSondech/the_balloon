@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { getAnimationDuration } from '../settings/gameSettings';
 
 type ParabolaMoveOptions = {
   x: number;
@@ -36,7 +37,7 @@ export function moveAlongParabola(
   return scene.tweens.addCounter({
     from: 0,
     to: 1,
-    duration: options.duration,
+    duration: getAnimationDuration(options.duration),
     ease: 'Linear',
     onUpdate: updatePosition,
   });

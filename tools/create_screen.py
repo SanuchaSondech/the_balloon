@@ -31,6 +31,47 @@ def write_file(path: Path, content: str) -> None:
     print(f"Created: {path}")
 
 
+def create_texts_file_if_missing(path: Path) -> None:
+    if path.exists():
+        return
+
+    write_file(
+        path,
+        """{
+  \"th\": {
+    \"common\": {
+      \"continue\": \"กดเพื่อไปต่อ\"
+    }
+  },
+  \"en\": {
+    \"common\": {
+      \"continue\": \"Click to continue\"
+    }
+  }
+}
+""",
+    )
+
+
+def create_texts_helper_if_missing(path: Path) -> None:
+    if path.exists():
+        return
+
+    write_file(
+        path,
+        """import texts from './texts.json';
+import { getGameSettings } from '../../shared/settings/gameSettings';
+
+export type ActTexts = (typeof texts)['th'];
+
+/** Returns the currently selected language for this Act. */
+export function getActTexts(): ActTexts {
+  return texts[getGameSettings().language];
+}
+""",
+    )
+
+
 def main() -> int:
     args = parse_args()
 
@@ -45,7 +86,14 @@ def main() -> int:
     scene_class_name = make_scene_class_name(args.screen)
     scene_key = f"{args.act}-{args.screen}"
     source_art_folder = Path("art-source") / "acts" / args.act / "screens" / args.screen
-    screen_code_folder = Path("src") / "acts" / args.act / args.screen
+    act_code_folder = Path("src") / "acts" / args.act
+    screen_code_folder = act_code_folder / args.screen
+    texts_file = act_code_folder / "texts.json"
+    texts_helper_file = act_code_folder / "texts.ts"
+
+    act_code_folder.mkdir(parents=True, exist_ok=True)
+    create_texts_file_if_missing(texts_file)
+    create_texts_helper_if_missing(texts_helper_file)
 
     if screen_code_folder.exists():
         print(f"Screen code already exists: {screen_code_folder}", file=sys.stderr)
@@ -108,7 +156,9 @@ export class {scene_class_name} extends Phaser.Scene {{
     print(f"1. Put PNG files in: {source_art_folder}")
     print("2. Run: npm run assets")
     print(f"3. Fill in: {assets_file} and {layout_file}")
-    print(f"4. Add {scene_class_name} to src/game/config.ts when you want to play it.")
+    print(f"4. Add dialog text to: {texts_file}")
+    print(f"5. Read dialog text with getActTexts() from: {texts_helper_file}")
+    print(f"6. Add {scene_class_name} to src/game/config.ts when you want to play it.")
     return 0
 
 

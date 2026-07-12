@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { act0Background } from '../background';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
+import { getAnimationDuration } from '../../../shared/settings/gameSettings';
 import { createLayoutImage } from '../../../shared/images/createLayoutImage';
 import {
   DEFAULT_HOVER_PADDING,
@@ -9,6 +10,7 @@ import {
 import { transitionWithFade } from '../../../shared/navigation/transitionWithFade';
 import { screen2Assets } from './assets';
 import { NormalDialogController } from '../../../shared/dialogs/normal';
+import { getActTexts } from '../texts';
 import { screen2Layout } from './layout';
 
 export const textureKeys = {
@@ -43,10 +45,6 @@ export class Screen2Scene extends Phaser.Scene {
   private readonly flightDuration: number = 3500;
   private readonly balloonHoldDuration: number = 2000;
   private readonly balloonReturnDuration: number = 150;
-  private readonly dialogMessages: string[] = [
-    '<p>อุปสรรคที่ขวางกั้น...ลูกโป่งจะพาข้ามไป</p>',
-    '<p>วัตถุสีสันสามารถกดค้างได้</p>',
-  ];
 
   constructor() {
     super('act-0-screen-2');
@@ -83,7 +81,7 @@ export class Screen2Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      this.dialogMessages,
+      getActTexts().screen2.intro,
     );
   }
 
@@ -309,7 +307,7 @@ export class Screen2Scene extends Phaser.Scene {
     this.tweens.addCounter({
       from: 0,
       to: 1,
-      duration: this.flightDuration,
+      duration: getAnimationDuration(this.flightDuration),
       ease: 'Linear',
       onUpdate: this.updateParabolicFlight,
       onComplete: this.finishFlight,
@@ -323,7 +321,7 @@ export class Screen2Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>ลูกโป่งได้พาคุณมาถึงฝั่งฝัน</p>',
+      getActTexts().screen2.arrival,
       this.createNavigateDialog,
       this,
     );
@@ -348,7 +346,7 @@ export class Screen2Scene extends Phaser.Scene {
       780,
       1720,
       220,
-      '<p>กดเพื่อไปต่อ</p>',
+      getActTexts().common.continue,
       this.navigateToNextScene,
       this,
     );

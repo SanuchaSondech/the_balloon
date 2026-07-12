@@ -1,0 +1,68 @@
+{
+  "th": {
+    "common": {
+      "continue": "กดเพื่อไปต่อ"
+    },
+    "screen1": {
+      "intro": [
+        "ลูกโป่งทำได้แค่ลอย...",
+        "กดที่วัตถุสีสันเพื่อปฏิสัมพันธ์"
+      ],
+      "balloonFlying": "ลูกโป่งลอยขึ้นไปแล้ว..."
+    },
+    "screen2": {
+      "intro": [
+        "อุปสรรคที่ขวางกั้น...ลูกโป่งจะพาข้ามไป",
+        "วัตถุสีสันสามารถกดค้างได้"
+      ],
+      "arrival": "ลูกโป่งได้พาคุณมาถึงฝั่งฝัน"
+    },
+    "screen3": {
+      "intro": [
+        "บางครั้งเป้าหมายก็สูงเกินที่ลูกโป่งลูกเดียวจะรับไว้",
+        "วัตถุสีสันสามารถลากได้"
+      ],
+      "arrival": "ฝั่งฝันที่อยู่ไกล ถึงจุดหมายได้ด้วยลูกโป่ง"
+    },
+    "screen4": {
+      "intro": [
+        "ในบางครั้งลูกโป่งก็แบกรับรอยยิ้มของตัวเอง....ไม่ไหว",
+        "กดย้ำ ๆ ที่ลูกโป่งเพื่อพองตัว"
+      ],
+      "loss": "คุณสูญเสียลูกโป่ง"
+    }
+  },
+  "en": {
+    "common": {
+      "continue": "Click to continue"
+    },
+    "screen1": {
+      "intro": [
+        "A balloon can only float...",
+        "Click colorful objects to interact."
+      ],
+      "balloonFlying": "The balloon has floated away..."
+    },
+    "screen2": {
+      "intro": [
+        "Obstacles lie ahead... The balloon will carry you across.",
+        "Colorful objects can be pressed and held."
+      ],
+      "arrival": "The balloon has carried you to the other side of your dream."
+    },
+    "screen3": {
+      "intro": [
+        "Sometimes the goal is too high for one balloon to bear.",
+        "Colorful objects can be dragged."
+      ],
+      "arrival": "A distant dream can be reached with balloons."
+    },
+    "screen4": {
+      "intro": [
+        "Sometimes a balloon cannot carry its owner's smile...",
+        "Click the balloon repeatedly to inflate it."
+      ],
+      "loss": "You have lost your balloon."
+    }
+  }
+}

@@ -9,6 +9,7 @@
 
 ```ts
 import { NormalDialogController } from '../../../shared/dialogs/normal';
+import { getActTexts } from '../texts';
 
 export class ExampleScene extends Phaser.Scene {
   private dialogBox: NormalDialogController;
@@ -33,10 +34,7 @@ this.dialogBox.showMessages(
   780,
   1720,
   220,
-  [
-    '<p>ลูกโป่งทำได้แค่ลอย...</p>',
-    '<p>กดที่วัตถุสีสันเพื่อปฏิสัมพันธ์</p>',
-  ],
+  getActTexts().screen1.intro,
 );
 ```
 
@@ -46,6 +44,23 @@ this.dialogBox.showMessages(
 - หากคลิกขณะพิมพ์ ข้อความหน้านั้นจะแสดงครบทันที
 - คลิกอีกครั้งเพื่อไปหน้าถัดไป
 - เมื่อถึงข้อความสุดท้าย กล่องจะค่อย ๆ หายไปเอง
+
+หากต้องเริ่ม mechanic หลังข้อความหน้าสุดท้ายหาย ให้ส่ง callback สองตัวท้ายเพิ่มเข้าไป:
+
+```ts
+this.dialogBox.showMessages(
+  100,
+  780,
+  1720,
+  220,
+  getActTexts().screen1.intro,
+  this.startGameMechanic,
+  this,
+);
+```
+
+ในตัวอย่างนี้ `startGameMechanic()` จะถูกเรียกเพียงครั้งเดียวหลังผู้เล่นอ่าน
+ข้อความครบทุกหน้าแล้ว
 
 ## ข้อความหน้าเดียวที่มีคำสั่งต่อ
 
@@ -57,7 +72,7 @@ this.dialogBox.show(
   780,
   1720,
   220,
-  '<p>กดเพื่อไปต่อ</p>',
+  getActTexts().common.continue,
   this.navigateToNextScene,
   this,
 );
@@ -74,7 +89,7 @@ this.dialogBox.show(
   780,
   1720,
   220,
-  '<p>ลูกโป่งลอยขึ้นไปแล้ว...</p>',
+  getActTexts().screen1.balloonFlying,
   this.dialogBox.destroy,
   this.dialogBox,
 );
