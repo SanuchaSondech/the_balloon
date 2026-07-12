@@ -1,16 +1,21 @@
 import Phaser from 'phaser';
 import { act0Background } from '../background';
+import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
+import { createLayoutImage } from '../../../shared/images/createLayoutImage';
+import { transitionWithFade } from '../../../shared/navigation/transitionWithFade';
 import { enableClick } from '../../../shared/interactions/click';
 import { enableHoverShadow } from '../../../shared/interactions/hover';
 import { NormalDialogController } from '../../../shared/dialogs/normal';
 import { screen1Assets } from './assets';
 import { screen1Layout } from './layout';
 
-const textureKeys = {
+export const textureKeys = {
   background: 'act0-screen1-background-0',
+  background1: 'act0-screen1-background-1',
   gameName: 'act0-screen1-game-name',
   player: 'act0-screen1-player',
   balloon: 'act0-screen1-balloon',
+  balloonHover: 'act0-screen1-balloon-hover',
 } as const;
 
 export class Screen1Scene extends Phaser.Scene {
@@ -19,7 +24,6 @@ export class Screen1Scene extends Phaser.Scene {
   private gameName: Phaser.GameObjects.Image | undefined;
   private dialogBox: NormalDialogController;
   private isBalloonFlying: boolean = false;
-  private dialogMessageIndex: number = 0;
 
   // The full balloon flight takes four seconds.
   private readonly balloonFlightDuration: number = 3000;
@@ -35,83 +39,60 @@ export class Screen1Scene extends Phaser.Scene {
 
   preload(): void {
     this.load.image(textureKeys.background, act0Background[0]);
+    this.load.image(textureKeys.background1, act0Background[1]);
     this.load.image(textureKeys.gameName, screen1Assets.gameName);
     this.load.image(textureKeys.player, screen1Assets.player);
     this.load.image(textureKeys.balloon, screen1Assets.balloon);
-    this.load.image('act0-screen1-balloon-hover', screen1Assets.balloonHover);
+    this.load.image(textureKeys.balloonHover, screen1Assets.balloonHover);
   }
 
   create(): void {
-    this.add.image(0, 0, textureKeys.background).setOrigin(0);
+    const background = createLayoutImage(
+      this,
+      textureKeys.background,
+      screen1Layout.background,
+    );
+    playFrameLoop(background, [textureKeys.background, textureKeys.background1], 500);
+
     this.createGameName();
     this.createPlayer();
     this.createBalloon();
-    this.time.delayedCall(500, this.createDialogBox, [], this);
+    this.dialogBox.blockInput();
+    this.time.delayedCall(1000, this.createDialogBox, [], this);
   }
 
   private createDialogBox(): void {
-    this.dialogMessageIndex = 0;
-    this.dialogBox.show(
+    this.dialogBox.showMessages(
       100,
       780,
       1720,
       220,
-      this.dialogMessages[this.dialogMessageIndex],
-      this.showNextDialogMessage,
-      this,
+      this.dialogMessages,
     );
-    this.dialogMessageIndex += 1;
-  }
-
-  private showNextDialogMessage(): void {
-    const message = this.dialogMessages[this.dialogMessageIndex];
-
-    if (message === undefined) {
-      this.dialogBox.destroy();
-      return;
-    }
-
-    this.dialogBox.update(message);
-    this.dialogMessageIndex += 1;
   }
 
   private createGameName(): void {
-    this.gameName = this.add.image(
-      screen1Layout.gameName.x,
-      screen1Layout.gameName.y,
+    this.gameName = createLayoutImage(
+      this,
       textureKeys.gameName,
+      screen1Layout.gameName,
     );
-    this.gameName.setOrigin(screen1Layout.gameName.origin);
-    this.gameName.setScale(screen1Layout.gameName.scale);
     this.gameName.setAlpha(0);
   }
 
   private createPlayer(): void {
-    const player = this.add.image(
-      screen1Layout.player.x,
-      screen1Layout.player.y,
-      textureKeys.player,
-    );
-    player.setOrigin(screen1Layout.player.origin);
-    player.setScale(screen1Layout.player.scale);
+    createLayoutImage(this, textureKeys.player, screen1Layout.player);
   }
 
   private createBalloon(): void {
-    this.balloonHover = this.add.image(
-      screen1Layout.balloon.x,
-      screen1Layout.balloon.y,
-      'act0-screen1-balloon-hover',
+    this.balloonHover = createLayoutImage(
+      this,
+      textureKeys.balloonHover,
+      screen1Layout.balloon,
     );
-    this.balloonHover.setOrigin(screen1Layout.balloon.origin);
     this.balloonHover.setVisible(false);
 
-    this.balloon = this.add.image(
-      screen1Layout.balloon.x,
-      screen1Layout.balloon.y,
-      textureKeys.balloon,
-    );
-    this.balloon.setOrigin(screen1Layout.balloon.origin);
-    this.balloon.setScale(screen1Layout.balloon.scale);
+    this.balloon = createLayoutImage(this, textureKeys.balloon, screen1Layout.balloon);
     enableClick(this.balloon, this.startBalloonFlight, this);
     enableHoverShadow(this, this.balloon, this.balloonHover, { color: 0x8b0000 });
   }
@@ -130,6 +111,12 @@ export class Screen1Scene extends Phaser.Scene {
     this.isBalloonFlying = true;
     balloon.disableInteractive();
 
+    if (this.balloonHover !== undefined) {
+      this.tweens.killTweensOf(this.balloonHover);
+      this.balloonHover.destroy();
+      this.balloonHover = undefined;
+    }
+
     this.tweens.add({
       targets: balloon,
       y: -balloon.displayHeight,
@@ -145,18 +132,14 @@ export class Screen1Scene extends Phaser.Scene {
       1720,
       220,
       '<p>ลูกโป่งลอยขึ้นไปแล้ว...</p>',
-      this.destroyCurrentDialog,
-      this,
+      this.dialogBox.destroy,
+      this.dialogBox,
     );
   }
 
   private finishBalloonFlight(): void {
     this.removeBalloon();
     this.showGameName();
-  }
-
-  private destroyCurrentDialog(): void {
-    this.dialogBox.destroy();
   }
 
   private removeBalloon(): void {
@@ -187,7 +170,7 @@ export class Screen1Scene extends Phaser.Scene {
       ease: 'Sine.easeOut',
     });
 
-    this.destroyCurrentDialog();
+    this.dialogBox.destroy();
     this.time.delayedCall(500, this.createNavigateDialog, [], this);
   }
 
@@ -204,6 +187,6 @@ export class Screen1Scene extends Phaser.Scene {
   }
 
   private navigateToNextScene(): void {
-    this.scene.start('act-0-screen-2');
+    transitionWithFade(this, 'act-0-screen-2');
   }
 }

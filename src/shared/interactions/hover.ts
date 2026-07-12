@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 
-type HoverShadowOptions = {
+export type HoverShadowOptions = {
   color: number;
   padding?: number;
 };
 
 const FADE_DURATION = 300;
+export const DEFAULT_HOVER_PADDING = 24;
 
 /**
  * Shows a pre-rendered soft shadow behind an already-interactive object.
@@ -17,7 +18,7 @@ export function enableHoverShadow(
   shadow: Phaser.GameObjects.Image,
   options: HoverShadowOptions,
 ): void {
-  let padding = 24;
+  let padding = DEFAULT_HOVER_PADDING;
 
   if (options.padding !== undefined) {
     padding = options.padding;
@@ -28,9 +29,10 @@ export function enableHoverShadow(
   shadow.setVisible(false);
 
   function alignShadow(): void {
+    shadow.setOrigin(target.originX, target.originY);
     shadow.setPosition(
-      target.x - padding * target.scaleX,
-      target.y - padding * target.scaleY,
+      target.x + padding * target.scaleX * (target.originX * 2 - 1),
+      target.y + padding * target.scaleY * (target.originY * 2 - 1),
     );
     shadow.setScale(target.scaleX, target.scaleY);
   }
@@ -70,4 +72,92 @@ export function enableHoverShadow(
   target.on('pointerover', showShadow);
   target.on('pointerout', hideShadow);
   target.on('pointerdown', hideShadow);
+}
+
+/**
+ * เมื่อ pointer อยู่บน target ตัวใดตัวหนึ่ง ให้ shadow ทุกชิ้นในชุดแสดงพร้อมกัน
+ * targets และ shadows ต้องเรียงลำดับคู่กัน
+ */
+export function enableHoverShadowGroup(
+  scene: Phaser.Scene,
+  targets: readonly Phaser.GameObjects.Image[],
+  shadows: readonly Phaser.GameObjects.Image[],
+  options: HoverShadowOptions,
+): void {
+  if (targets.length !== shadows.length) {
+    throw new Error('Each hover target needs one matching shadow.');
+  }
+
+  let padding = DEFAULT_HOVER_PADDING;
+
+  if (options.padding !== undefined) {
+    padding = options.padding;
+  }
+
+  function alignShadow(
+    target: Phaser.GameObjects.Image,
+    shadow: Phaser.GameObjects.Image,
+  ): void {
+    shadow.setOrigin(target.originX, target.originY);
+    shadow.setPosition(
+      target.x + padding * target.scaleX * (target.originX * 2 - 1),
+      target.y + padding * target.scaleY * (target.originY * 2 - 1),
+    );
+    shadow.setScale(target.scaleX, target.scaleY);
+  }
+
+  function showAllShadows(): void {
+    for (let index = 0; index < targets.length; index += 1) {
+      const target = targets[index];
+      const shadow = shadows[index];
+
+      target.clearTint();
+      alignShadow(target, shadow);
+      shadow.setVisible(true);
+      scene.tweens.killTweensOf(shadow);
+      scene.tweens.add({
+        targets: shadow,
+        alpha: 1,
+        duration: FADE_DURATION,
+        ease: 'Linear',
+      });
+    }
+  }
+
+  function hideOneShadow(shadow: Phaser.GameObjects.Image): void {
+    function hideShadowAfterFade(): void {
+      shadow.setVisible(false);
+    }
+
+    scene.tweens.killTweensOf(shadow);
+    scene.tweens.add({
+      targets: shadow,
+      alpha: 0,
+      duration: FADE_DURATION,
+      ease: 'Linear',
+      onComplete: hideShadowAfterFade,
+    });
+  }
+
+  function hideAllShadows(): void {
+    for (let index = 0; index < targets.length; index += 1) {
+      const target = targets[index];
+      const shadow = shadows[index];
+
+      target.clearTint();
+      hideOneShadow(shadow);
+    }
+  }
+
+  for (let index = 0; index < targets.length; index += 1) {
+    const target = targets[index];
+    const shadow = shadows[index];
+
+    shadow.setTint(options.color);
+    shadow.setAlpha(0);
+    shadow.setVisible(false);
+
+    target.on('pointerover', showAllShadows);
+    target.on('pointerout', hideAllShadows);
+  }
 }

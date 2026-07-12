@@ -11,10 +11,19 @@ export function enableDrag(
   target.setInteractive({ pixelPerfect: true, alphaTolerance: 1, useHandCursor: true });
   scene.input.setDraggable(target);
 
-  function moveDraggedTarget(_pointer: Phaser.Input.Pointer, dragX: number, dragY: number): void {
+  function moveDraggedTarget(
+    _pointer: Phaser.Input.Pointer,
+    dragX: number,
+    dragY: number,
+  ): void {
+    const minimumX = target.displayWidth * target.originX;
+    const maximumX = bounds.width - target.displayWidth * (1 - target.originX);
+    const minimumY = target.displayHeight * target.originY;
+    const maximumY = bounds.height - target.displayHeight * (1 - target.originY);
+
     target.setPosition(
-      Phaser.Math.Clamp(dragX, 0, bounds.width - target.width),
-      Phaser.Math.Clamp(dragY, 0, bounds.height - target.height),
+      Phaser.Math.Clamp(dragX, minimumX, maximumX),
+      Phaser.Math.Clamp(dragY, minimumY, maximumY),
     );
   }
 

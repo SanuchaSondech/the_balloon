@@ -4,21 +4,36 @@ const CORNER_RADIUS = 18;
 const TEXT_PADDING = 24;
 const TYPEWRITER_DELAY = 50;
 const DIALOG_FADE_DURATION = 300;
+const DIALOG_INPUT_DEPTH = 10000;
 
-export type NormalDialog = {
+type NormalDialog = {
   scene: Phaser.Scene;
   container: Phaser.GameObjects.Container;
+  inputZone: Phaser.GameObjects.Zone;
+  previousInputTopOnly: boolean;
   text: Phaser.GameObjects.Text;
   fullMessage: string;
   typingEvent: Phaser.Time.TimerEvent | undefined;
 };
 
+type DialogInputBlock = {
+  inputZone: Phaser.GameObjects.Zone;
+  previousInputTopOnly: boolean;
+};
+
 /**
- * Owns one normal dialog box. Scenes use show(), update() and destroy()
- * without checking whether a dialog already exists.
+ * API สำหรับกล่องข้อความ normal ที่ Scene เรียกใช้
+ *
+ * show()         แสดงข้อความหน้าเดียวและเรียก callback หลังผู้เล่นคลิก
+ * showMessages() แสดงข้อความหลายหน้าตามลำดับ
+ * update()       เปลี่ยนข้อความของกล่องเดิม
+ * destroy()      ปิดกล่องข้อความ
  */
 export class NormalDialogController {
   private dialog: NormalDialog | undefined;
+  private inputBlock: DialogInputBlock | undefined;
+  private messages: readonly string[] = [];
+  private messageIndex: number = 0;
 
   constructor(private readonly scene: Phaser.Scene) {}
 
@@ -29,7 +44,7 @@ export class NormalDialogController {
     height: number,
     paragraph: string,
     onClick: () => void,
-    callbackScope: Phaser.Scene,
+    callbackScope: object,
   ): void {
     this.destroy();
 
@@ -38,15 +53,60 @@ export class NormalDialogController {
     setNormalDialogClick(dialog, onClick, callbackScope);
   }
 
+  /** บล็อก click/tap ทั้งฉากชั่วคราว โดยยังไม่แสดงกล่องข้อความ */
+  blockInput(): void {
+    this.destroy();
+
+    const previousInputTopOnly = this.scene.input.topOnly;
+    const inputZone = createDialogInputZone(this.scene);
+
+    this.inputBlock = {
+      inputZone,
+      previousInputTopOnly,
+    };
+  }
+
+  /** แสดงข้อความตามลำดับ กดหลังพิมพ์จบเพื่ออ่านข้อความถัดไป */
+  showMessages(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    messages: readonly string[],
+  ): void {
+    const firstMessage = messages[0];
+
+    if (firstMessage === undefined) {
+      this.destroy();
+      return;
+    }
+
+    this.show(x, y, width, height, firstMessage, this.showNextMessage, this);
+    this.messages = messages;
+    this.messageIndex = 1;
+  }
+
   update(paragraph: string): void {
     if (this.dialog === undefined) {
       return;
     }
 
-    updateNormalDialog(this.dialog, paragraph);
+    startTyping(this.dialog, getParagraphText(paragraph));
   }
 
   destroy(): void {
+    this.messages = [];
+    this.messageIndex = 0;
+
+    if (this.inputBlock !== undefined) {
+      destroyDialogInputZone(
+        this.scene,
+        this.inputBlock.inputZone,
+        this.inputBlock.previousInputTopOnly,
+      );
+      this.inputBlock = undefined;
+    }
+
     if (this.dialog === undefined) {
       return;
     }
@@ -54,16 +114,25 @@ export class NormalDialogController {
     destroyNormalDialog(this.dialog);
     this.dialog = undefined;
   }
+
+  private showNextMessage(): void {
+    const message = this.messages[this.messageIndex];
+
+    if (message === undefined) {
+      this.destroy();
+      return;
+    }
+
+    this.update(message);
+    this.messageIndex += 1;
+  }
 }
 
-/**
- * Creates a simple RPG-style dialog box inside the Phaser canvas.
- *
- * The last argument accepts one paragraph, for example: '<p>Hello.</p>'.
- * The <p> tags are only a familiar way to write the text; Phaser draws the
- * resulting text on the canvas, not as HTML.
- */
-export function createNormalDialog(
+// -----------------------------------------------------------------------------
+// สร้างหน้าตากล่องข้อความ
+// -----------------------------------------------------------------------------
+
+function createNormalDialog(
   scene: Phaser.Scene,
   x: number,
   y: number,
@@ -72,16 +141,44 @@ export function createNormalDialog(
   paragraph: string,
 ): NormalDialog {
   const message = getParagraphText(paragraph);
-  const background = scene.add.graphics();
-  const text = scene.add.text(TEXT_PADDING, TEXT_PADDING, '', {
-    fontFamily: 'Arial, sans-serif',
-    fontSize: '28px',
-    color: '#f2f2f2',
-    lineSpacing: 8,
-    wordWrap: {
-      width: width - TEXT_PADDING * 2,
-    },
+  const background = createDialogBackground(scene, width, height);
+  const text = createDialogText(scene, width);
+  const container = scene.add.container(x, y, [background, text]);
+  const previousInputTopOnly = scene.input.topOnly;
+  const inputZone = createDialogInputZone(scene);
+
+  container.setScrollFactor(0);
+  container.setSize(width, height);
+  container.setAlpha(0);
+  container.setDepth(DIALOG_INPUT_DEPTH + 1);
+
+  const dialog: NormalDialog = {
+    scene,
+    container,
+    inputZone,
+    previousInputTopOnly,
+    text,
+    fullMessage: message,
+    typingEvent: undefined,
+  };
+
+  scene.tweens.add({
+    targets: container,
+    alpha: 1,
+    duration: DIALOG_FADE_DURATION,
+    ease: 'Sine.easeOut',
   });
+
+  startTyping(dialog, message);
+  return dialog;
+}
+
+function createDialogBackground(
+  scene: Phaser.Scene,
+  width: number,
+  height: number,
+): Phaser.GameObjects.Graphics {
+  const background = scene.add.graphics();
 
   background.fillStyle(0x000000, 0.78);
   background.fillRoundedRect(0, 0, width, height, CORNER_RADIUS);
@@ -92,59 +189,51 @@ export function createNormalDialog(
   background.lineStyle(1, 0xffffff, 0.25);
   background.strokeRoundedRect(4, 4, width - 8, height - 8, CORNER_RADIUS - 4);
 
-  const dialog = scene.add.container(x, y, [background, text]);
-  dialog.setScrollFactor(0);
-  dialog.setSize(width, height);
-  dialog.setAlpha(0);
-  dialog.setInteractive(
-    new Phaser.Geom.Rectangle(0, 0, width, height),
+  return background;
+}
+
+function createDialogText(
+  scene: Phaser.Scene,
+  width: number,
+): Phaser.GameObjects.Text {
+  return scene.add.text(TEXT_PADDING, TEXT_PADDING, '', {
+    fontFamily: 'Arial, sans-serif',
+    fontSize: '28px',
+    color: '#f2f2f2',
+    lineSpacing: 8,
+    wordWrap: {
+      width: width - TEXT_PADDING * 2,
+    },
+  });
+}
+
+function createDialogInputZone(scene: Phaser.Scene): Phaser.GameObjects.Zone {
+  scene.input.setTopOnly(true);
+
+  const inputZone = scene.add.zone(0, 0, scene.scale.width, scene.scale.height);
+
+  inputZone.setOrigin(0);
+  inputZone.setScrollFactor(0);
+  inputZone.setDepth(DIALOG_INPUT_DEPTH);
+  inputZone.setInteractive(
+    new Phaser.Geom.Rectangle(0, 0, scene.scale.width, scene.scale.height),
     Phaser.Geom.Rectangle.Contains,
   );
 
-  const normalDialog: NormalDialog = {
-    scene,
-    container: dialog,
-    text,
-    fullMessage: message,
-    typingEvent: undefined,
-  };
-
-  scene.tweens.add({
-    targets: dialog,
-    alpha: 1,
-    duration: DIALOG_FADE_DURATION,
-    ease: 'Sine.easeOut',
-  });
-
-  startTyping(normalDialog, message);
-  return normalDialog;
+  return inputZone;
 }
 
-/** Change the text without creating a new dialog box. */
-export function updateNormalDialog(dialog: NormalDialog, paragraph: string): void {
-  const message = getParagraphText(paragraph);
-  startTyping(dialog, message);
-}
+// -----------------------------------------------------------------------------
+// รับ click/tap และลบกล่องข้อความ
+// -----------------------------------------------------------------------------
 
-/** Returns true while the dialog is revealing text one character at a time. */
-export function isNormalDialogTyping(dialog: NormalDialog): boolean {
-  return dialog.typingEvent !== undefined;
-}
-
-/** Finish the current typewriter effect immediately. */
-export function finishNormalDialogText(dialog: NormalDialog): void {
-  stopTyping(dialog);
-  dialog.text.setText(dialog.fullMessage);
-}
-
-/** Run a function when the player clicks or taps the dialog box. */
-export function setNormalDialogClick(
+function setNormalDialogClick(
   dialog: NormalDialog,
   onClick: () => void,
-  callbackScope: Phaser.Scene,
+  callbackScope: object,
 ): void {
   function handleDialogClick(): void {
-    if (isNormalDialogTyping(dialog)) {
+    if (dialog.typingEvent !== undefined) {
       finishNormalDialogText(dialog);
       return;
     }
@@ -152,13 +241,16 @@ export function setNormalDialogClick(
     onClick.call(callbackScope);
   }
 
-  dialog.container.on('pointerup', handleDialogClick);
+  dialog.inputZone.on('pointerup', handleDialogClick);
 }
 
-/** Remove the dialog box and all of its Phaser objects. */
-export function destroyNormalDialog(dialog: NormalDialog): void {
+function destroyNormalDialog(dialog: NormalDialog): void {
   stopTyping(dialog);
-  dialog.container.disableInteractive();
+  destroyDialogInputZone(
+    dialog.scene,
+    dialog.inputZone,
+    dialog.previousInputTopOnly,
+  );
   dialog.scene.tweens.killTweensOf(dialog.container);
   dialog.scene.tweens.add({
     targets: dialog.container,
@@ -169,6 +261,16 @@ export function destroyNormalDialog(dialog: NormalDialog): void {
   });
 }
 
+function destroyDialogInputZone(
+  scene: Phaser.Scene,
+  inputZone: Phaser.GameObjects.Zone,
+  previousInputTopOnly: boolean,
+): void {
+  inputZone.disableInteractive();
+  inputZone.destroy();
+  scene.input.setTopOnly(previousInputTopOnly);
+}
+
 function destroyDialogContainer(
   _tween: Phaser.Tweens.Tween,
   targets: Phaser.GameObjects.Container[],
@@ -176,6 +278,10 @@ function destroyDialogContainer(
   const dialogContainer = targets[0];
   dialogContainer.destroy();
 }
+
+// -----------------------------------------------------------------------------
+// Typewriter
+// -----------------------------------------------------------------------------
 
 function startTyping(dialog: NormalDialog, message: string): void {
   stopTyping(dialog);
@@ -207,6 +313,11 @@ function startTyping(dialog: NormalDialog, message: string): void {
   });
 }
 
+function finishNormalDialogText(dialog: NormalDialog): void {
+  stopTyping(dialog);
+  dialog.text.setText(dialog.fullMessage);
+}
+
 function stopTyping(dialog: NormalDialog): void {
   if (dialog.typingEvent === undefined) {
     return;
@@ -215,6 +326,10 @@ function stopTyping(dialog: NormalDialog): void {
   dialog.typingEvent.remove(false);
   dialog.typingEvent = undefined;
 }
+
+// -----------------------------------------------------------------------------
+// Utility
+// -----------------------------------------------------------------------------
 
 function getParagraphText(paragraph: string): string {
   let message = paragraph.trim();
