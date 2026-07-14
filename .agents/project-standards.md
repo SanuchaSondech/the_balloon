@@ -61,6 +61,7 @@ this.dialogBox.showMessages(100, 780, 1720, 220, getActTexts().screen5.intro);
 
 - ข้อความที่หลาย Screen ใช้ร่วมกันใน Act ให้เก็บใน `common` เช่น `common.continue`
 - ใช้ `NormalDialogController` แทนการสร้าง dialog, hit box หรือ typewriter ใหม่ในแต่ละ Screen
+- ถ้าต้องการตัวเลือก ให้ใช้ `NormalChoiceDialogController` จาก `src/shared/dialogs/normalChoice.ts`; ตัวเลือกต้องส่งเป็น `label`, `onSelect` และ `callbackScope` และไม่สร้าง hit box ของตัวเลือกซ้ำใน Scene
 - ก่อน dialog ที่หน่วงเวลา ให้เรียก `this.dialogBox.blockInput()` ก่อน แล้วจึงใช้ `delayedCall()` เพื่อกันผู้เล่นกดวัตถุด้านหลัง
 - อย่าเขียนข้อความภาษาไทยไว้ใน `.ts` ยกเว้น comment หรือข้อความ error เพื่อการพัฒนา
 - ทุก key ใน `th` และ `en` ต้องมีโครงสร้างตรงกัน เพื่อให้เปลี่ยนภาษาแล้วไม่ error

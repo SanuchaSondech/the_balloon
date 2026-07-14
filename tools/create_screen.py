@@ -27,7 +27,7 @@ def make_scene_class_name(screen_name: str) -> str:
 
 
 def write_file(path: Path, content: str) -> None:
-    path.write_text(content, encoding="utf-8")
+    path.write_text(content, encoding="utf-8", newline="\n")
     print(f"Created: {path}")
 
 

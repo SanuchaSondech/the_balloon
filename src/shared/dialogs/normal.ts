@@ -37,8 +37,40 @@ export class NormalDialogController {
   private messageIndex: number = 0;
   private onMessagesComplete: (() => void) | undefined;
   private messagesCompleteScope: object | undefined;
+  private shutdownListenerAttached: boolean = false;
 
   constructor(private readonly scene: Phaser.Scene) {}
+
+  private attachShutdownListener(): void {
+    if (this.shutdownListenerAttached || this.scene.events === undefined) {
+      return;
+    }
+
+    this.scene.events.once(
+      Phaser.Scenes.Events.SHUTDOWN,
+      this.resetAfterSceneShutdown,
+      this,
+    );
+    this.shutdownListenerAttached = true;
+  }
+
+  private resetAfterSceneShutdown(): void {
+    if (this.inputBlock !== undefined) {
+      this.scene.input.setTopOnly(this.inputBlock.previousInputTopOnly);
+    }
+
+    if (this.dialog !== undefined) {
+      this.scene.input.setTopOnly(this.dialog.previousInputTopOnly);
+    }
+
+    this.dialog = undefined;
+    this.inputBlock = undefined;
+    this.messages = [];
+    this.messageIndex = 0;
+    this.onMessagesComplete = undefined;
+    this.messagesCompleteScope = undefined;
+    this.shutdownListenerAttached = false;
+  }
 
   show(
     x: number,
@@ -49,6 +81,7 @@ export class NormalDialogController {
     onClick: () => void,
     callbackScope: object,
   ): void {
+    this.attachShutdownListener();
     this.destroy();
 
     const dialog = createNormalDialog(this.scene, x, y, width, height, paragraph);
@@ -58,6 +91,7 @@ export class NormalDialogController {
 
   /** บล็อก click/tap ทั้งฉากชั่วคราว โดยยังไม่แสดงกล่องข้อความ */
   blockInput(): void {
+    this.attachShutdownListener();
     this.destroy();
 
     const previousInputTopOnly = this.scene.input.topOnly;
@@ -283,8 +317,11 @@ function destroyDialogInputZone(
   inputZone: Phaser.GameObjects.Zone,
   previousInputTopOnly: boolean,
 ): void {
-  inputZone.disableInteractive();
-  inputZone.destroy();
+  if (inputZone.scene !== undefined) {
+    inputZone.disableInteractive();
+    inputZone.destroy();
+  }
+
   scene.input.setTopOnly(previousInputTopOnly);
 }
 

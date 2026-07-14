@@ -15,6 +15,7 @@ export type GameDebugTools = {
   report: (sceneKey?: string) => void;
   listObjects: (sceneKey?: string) => ObjectInfo[];
   listScenes: () => void;
+  goTo: (sceneKey: string) => void;
 };
 
 function getScene(game: Phaser.Game, sceneKey?: string): Phaser.Scene | undefined {
@@ -105,6 +106,26 @@ export function installGameDebugTools(game: Phaser.Game): void {
     console.table(objectList);
   }
 
-  window.gameDebug = { report, listObjects, listScenes };
-  console.info('Game debug tools ready: gameDebug.report(), gameDebug.listObjects(), gameDebug.listScenes()');
+  function goTo(sceneKey: string): void {
+    const targetScene = game.scene.getScene(sceneKey);
+
+    if (targetScene === undefined) {
+      console.warn(`Scene "${sceneKey}" was not found.`);
+      listScenes();
+      return;
+    }
+
+    const activeScene = game.scene.getScenes(true)[0];
+
+    if (activeScene === undefined) {
+      console.warn('No active Phaser Scene was found.');
+      return;
+    }
+
+    activeScene.scene.start(sceneKey);
+    console.info(`Navigated to Scene: ${sceneKey}`);
+  }
+
+  window.gameDebug = { report, listObjects, listScenes, goTo };
+  console.info('Game debug tools ready: gameDebug.report(), gameDebug.listObjects(), gameDebug.listScenes(), gameDebug.goTo("scene-key")');
 }

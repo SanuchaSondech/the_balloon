@@ -3,6 +3,10 @@ import { act0Background } from '../background';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
 import { playVisibilityLoop } from '../../../shared/animations/playVisibilityLoop';
 import { getAnimationDuration } from '../../../shared/settings/gameSettings';
+import {
+  enableGlobalClickSound,
+  loadGlobalClickSound,
+} from '../../../shared/sound/clickFeedback';
 import { NormalDialogController } from '../../../shared/dialogs/normal';
 import { createLayoutImage } from '../../../shared/images/createLayoutImage';
 import { enableClick } from '../../../shared/interactions/click';
@@ -48,6 +52,7 @@ export class Screen4Scene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadGlobalClickSound(this);
     this.load.image(textureKeys.background0, act0Background[0]);
     this.load.image(textureKeys.background1, act0Background[1]);
     this.load.image(textureKeys.ones, screen4Assets.ones);
@@ -64,6 +69,7 @@ export class Screen4Scene extends Phaser.Scene {
   }
 
   create(): void {
+    enableGlobalClickSound(this);
     this.createBackground();
     this.createPlayer();
     this.createBalloon();
@@ -311,12 +317,12 @@ export class Screen4Scene extends Phaser.Scene {
       1720,
       220,
       getActTexts().screen4.loss,
-      this.navigateToScreen1,
+      this.navigateToAct1Screen1,
       this,
     );
   }
 
-  private navigateToScreen1(): void {
-    transitionWithFade(this, 'act-0-screen-1');
+  private navigateToAct1Screen1(): void {
+    transitionWithFade(this, 'act-1-screen-1');
   }
 }

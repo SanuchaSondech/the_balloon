@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { act0Background } from '../background';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
 import { getAnimationDuration } from '../../../shared/settings/gameSettings';
+import {
+  enableGlobalClickSound,
+  loadGlobalClickSound,
+} from '../../../shared/sound/clickFeedback';
 import { createLayoutImage } from '../../../shared/images/createLayoutImage';
 import {
   DEFAULT_HOVER_PADDING,
@@ -17,12 +21,12 @@ export const textureKeys = {
   background: 'act0-screen2-background-0',
   background1: 'act0-screen2-background-1',
   balloonTop: 'act0-screen2-balloon-top',
-  balloonTop_hover: 'act0-screen2-balloon-top-hover',
+  balloonTopHover: 'act0-screen2-balloon-top-hover',
   balloonBottom: 'act0-screen2-balloon-bottom',
-  balloonBottom_hover: 'act0-screen2-balloon-bottom-hover',
-  one_1: 'act0-screen2-one-1',
-  player_start: 'act0-screen2-player-start',
-  player_end: 'act0-screen2-player-end',
+  balloonBottomHover: 'act0-screen2-balloon-bottom-hover',
+  one1: 'act0-screen2-one-1',
+  playerStart: 'act0-screen2-player-start',
+  playerEnd: 'act0-screen2-player-end',
   river0: 'act0-screen2-river-0',
   river1: 'act0-screen2-river-1',
 } as const;
@@ -52,22 +56,24 @@ export class Screen2Scene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadGlobalClickSound(this);
     this.load.image(textureKeys.background, act0Background[0]);
     this.load.image(textureKeys.background1, act0Background[1]);
     this.load.image(textureKeys.river0, screen2Assets.river0);
     this.load.image(textureKeys.river1, screen2Assets.river1);
-    this.load.image(textureKeys.player_start, screen2Assets.player_start);
-    this.load.image(textureKeys.player_end, screen2Assets.player_end);
+    this.load.image(textureKeys.playerStart, screen2Assets.playerStart);
+    this.load.image(textureKeys.playerEnd, screen2Assets.playerEnd);
     this.load.image(textureKeys.balloonTop, screen2Assets.balloonTop);
     this.load.image(textureKeys.balloonBottom, screen2Assets.balloonBottom);
-    this.load.image(textureKeys.one_1, screen2Assets.one_1);
+    this.load.image(textureKeys.one1, screen2Assets.one1);
     // hover
-    this.load.image(textureKeys.balloonTop_hover, screen2Assets.balloonTop_hover);
-    this.load.image(textureKeys.balloonBottom_hover, screen2Assets.balloonBottom_hover);
+    this.load.image(textureKeys.balloonTopHover, screen2Assets.balloonTopHover);
+    this.load.image(textureKeys.balloonBottomHover, screen2Assets.balloonBottomHover);
   }
 
   create(): void {
-    this.createAllLoop();
+    enableGlobalClickSound(this);
+    this.createAnimatedBackground();
     this.createPlayer();
     this.createBalloonObjects();
     this.createOnes();
@@ -86,11 +92,11 @@ export class Screen2Scene extends Phaser.Scene {
   }
 
   private createOnes(): void {
-    createLayoutImage(this, textureKeys.one_1, screen2Layout.one_1);
+    createLayoutImage(this, textureKeys.one1, screen2Layout.one1);
   }
 
   // rivers and background are animated in a loop
-  private createAllLoop(): void{
+  private createAnimatedBackground(): void {
     this.background = createLayoutImage(this, textureKeys.background, screen2Layout.background);
     this.river = createLayoutImage(this, textureKeys.river0, screen2Layout.river0);
     playFrameLoop(this.background, [textureKeys.background, textureKeys.background1], 500);
@@ -98,13 +104,13 @@ export class Screen2Scene extends Phaser.Scene {
   }
 
   private createPlayer(): void {
-    this.player = createLayoutImage(this, textureKeys.player_start, screen2Layout.player_start);
+    this.player = createLayoutImage(this, textureKeys.playerStart, screen2Layout.playerStart);
   }
 
   private createBalloonObjects(): void {
     this.balloonBottomHover = createLayoutImage(
       this,
-      textureKeys.balloonBottom_hover,
+      textureKeys.balloonBottomHover,
       screen2Layout.balloonBottom,
     );
     this.balloonBottomHover.setVisible(false);
@@ -117,7 +123,7 @@ export class Screen2Scene extends Phaser.Scene {
 
     this.balloonTopHover = createLayoutImage(
       this,
-      textureKeys.balloonTop_hover,
+      textureKeys.balloonTopHover,
       screen2Layout.balloonTop,
     );
     this.balloonTopHover.setVisible(false);
@@ -279,10 +285,10 @@ export class Screen2Scene extends Phaser.Scene {
     this.balloonBottom.disableInteractive();
     this.hideBalloonHoverShadows();
 
-    this.player.setTexture(textureKeys.player_end);
-    this.player.setPosition(screen2Layout.player_end.x, screen2Layout.player_end.y);
-    this.player.setOrigin(screen2Layout.player_end.origin);
-    this.player.setScale(screen2Layout.player_end.scale);
+    this.player.setTexture(textureKeys.playerEnd);
+    this.player.setPosition(screen2Layout.playerEnd.x, screen2Layout.playerEnd.y);
+    this.player.setOrigin(screen2Layout.playerEnd.origin);
+    this.player.setScale(screen2Layout.playerEnd.scale);
 
     this.flyAway();
   }

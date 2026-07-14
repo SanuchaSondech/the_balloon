@@ -1,0 +1,34 @@
+{
+  "th": {
+    "common": {
+      "continue": "กดเพื่อไปต่อ"
+    },
+    "screen1": {
+      "time": "06.30 AM",
+      "alarmHand": "คุณเอื้อมมือปิดนาฬิกาปลุก",
+      "tired": "คุณรู้สึกเหนื่อยล้า",
+      "choiceQuestion": "คุณจึง....",
+      "sleep": "นอนต่อ",
+      "wakeUp": "ตื่นขึ้น",
+      "sleepEnding": "ฉากจบที่ 1 SLEEP Ending",
+      "missing": "ฉันรู้สึกว่ามีบางอย่างหายไป....",
+      "doorUnlocked": "ประตูไม่ได้ล็อก"
+    }
+  },
+  "en": {
+    "common": {
+      "continue": "Click to continue"
+    },
+    "screen1": {
+      "time": "06.30 AM",
+      "alarmHand": "You reach out to turn off the alarm.",
+      "tired": "You feel exhausted.",
+      "choiceQuestion": "So you....",
+      "sleep": "Go back to sleep",
+      "wakeUp": "Wake up",
+      "sleepEnding": "SLEEP Ending 1",
+      "missing": "I feel like something is missing....",
+      "doorUnlocked": "The door is not locked."
+    }
+  }
+}

@@ -7,16 +7,12 @@ export const screen2Layout = {
   // origin: 0.5, originY: 1 ยึดที่กึ่งกลางด้านล่าง จึงขยายขึ้นด้านบน
   balloonTop: { x: 465, y: 248, scale: 1, fullScale: 1.5, origin: 0.5, originY: 1 },
   balloonBottom: { x: 450, y: 214, scale: 0.8, origin: 0 },
-  one_1: { x: 1595, y: 727, scale: 1, origin: 0 },
-  player_start: { x: 226, y: 237, scale: 1, origin: 0 },
-  player_end: { x: 226, y: 237, scale: 1, origin: 0 },
+  one1: { x: 1595, y: 727, scale: 1, origin: 0 },
+  playerStart: { x: 226, y: 237, scale: 1, origin: 0 },
+  playerEnd: { x: 226, y: 237, scale: 1, origin: 0 },
   // จุดหมายของ player เมื่อ balloon บินเป็นชุดเดียวกัน
   balloonFlight: { x: 1350, y: 727, arcHeight: 450 },
 } as const;
-
-
-
-
 
 /*
 ex. layout

@@ -2,6 +2,7 @@
 
 โฟลเดอร์นี้เก็บรูปแบบกล่องข้อความที่ใช้ซ้ำใน Phaser canvas
 ตอนนี้มี `normal.ts` คือกล่องพื้นหลังดำโปร่งใส ขอบขาวเทา และมุมโค้ง
+และ `normalChoice.ts` คือกล่องแบบเดียวกันที่มีปุ่มตัวเลือกอยู่ด้านขวาบนของกล่อง
 
 ## วิธีเริ่มใช้
 
@@ -112,3 +113,53 @@ this.dialogBox.destroy();
 - เมื่อ dialog หาย ชั้นรับ input จะถูกลบ วัตถุในฉากจึงกลับมา interact ได้ตามปกติ
 
 จึงไม่ต้องสร้าง hit box ของ dialog เองในแต่ละ Scene
+
+## กล่องข้อความแบบมีตัวเลือก
+
+ใช้ `NormalChoiceDialogController` เมื่อผู้เล่นต้องเลือกคำตอบหรือการกระทำ
+ปุ่มจะเรียงจากขวาบนลงมา และอยู่นอกขอบบนของกล่องข้อความ:
+
+```ts
+import {
+  NormalChoiceDialogController,
+  type NormalChoiceOption,
+} from '../../../shared/dialogs/normalChoice';
+
+private choiceDialog: NormalChoiceDialogController;
+
+constructor() {
+  super('example-scene');
+  this.choiceDialog = new NormalChoiceDialogController(this);
+}
+
+private showChoice(): void {
+  const options: NormalChoiceOption[] = [
+    {
+      label: getActTexts().screen5.choiceYes,
+      onSelect: this.chooseYes,
+      callbackScope: this,
+    },
+    {
+      label: getActTexts().screen5.choiceNo,
+      onSelect: this.chooseNo,
+      callbackScope: this,
+    },
+  ];
+
+  this.choiceDialog.show(
+    100,
+    780,
+    1720,
+    220,
+    getActTexts().screen5.question,
+    options,
+  );
+}
+```
+
+- `x`, `y`, `width`, `height` กำหนดกล่องข้อความเหมือน `normal`
+- `options` เป็น array ของ `label`, ฟังก์ชัน `onSelect` และ `callbackScope`
+- ตัวเลือกจะกดไม่ได้จนกว่าข้อความจะพิมพ์ครบ
+- กดตัวเลือกแล้วกล่องและปุ่มจะถูกลบ จากนั้นเรียก event ของตัวเลือกนั้นเพียงครั้งเดียว
+- ข้อความและ label ตัวเลือกต้องเพิ่มใน `texts.json` ของ Act เสมอ
+- ถ้าไม่มีตัวเลือก ให้แก้ข้อความด้วย `NormalDialogController` แทน

@@ -3,6 +3,10 @@ import { act0Background } from '../background';
 import { moveAlongParabola } from '../../../shared/animations/moveAlongParabola';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
 import {
+  enableGlobalClickSound,
+  loadGlobalClickSound,
+} from '../../../shared/sound/clickFeedback';
+import {
   createLayoutImage,
   type ImageLayout,
 } from '../../../shared/images/createLayoutImage';
@@ -62,6 +66,7 @@ export class Screen3Scene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadGlobalClickSound(this);
     this.load.image(textureKeys.background0, act0Background[0]);
     this.load.image(textureKeys.background1, act0Background[1]);
     this.load.image(textureKeys.cliff, screen3Assets.cliff);
@@ -79,6 +84,7 @@ export class Screen3Scene extends Phaser.Scene {
   }
 
   create(): void {
+    enableGlobalClickSound(this);
     this.createBackground();
     this.createCliff();
     this.createPlayer();

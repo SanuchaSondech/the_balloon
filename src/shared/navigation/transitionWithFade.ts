@@ -12,6 +12,27 @@ export function transitionWithFade(
   }
   scene.input.enabled = false;
 
+  const targetScene = scene.scene.get(targetSceneKey);
+
+  if (targetScene === undefined) {
+    scene.input.enabled = true;
+    console.error(`Cannot navigate to unknown Scene: ${targetSceneKey}`);
+    return;
+  }
+
+  function prepareTargetScene(): void {
+    targetScene.input.enabled = true;
+
+    if (getGameSettings().animationsEnabled) {
+      targetScene.cameras.main.fadeIn(duration / 2, 0, 0, 0);
+    }
+  }
+
+  targetScene.events.once(
+    Phaser.Scenes.Events.START,
+    prepareTargetScene,
+  );
+
   if (!getGameSettings().animationsEnabled) {
     scene.scene.start(targetSceneKey);
     return;
@@ -22,11 +43,5 @@ export function transitionWithFade(
   scene.cameras.main.fadeOut(halfDuration, 0, 0, 0);
   scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
     scene.scene.start(targetSceneKey);
-
-    const targetScene = scene.scene.get(targetSceneKey);
-
-    if (targetScene) {
-      targetScene.cameras.main.fadeIn(halfDuration, 0, 0, 0);
-    }
   });
 }

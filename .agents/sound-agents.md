@@ -13,7 +13,12 @@
 - มีหน้า Settings พร้อม slider `effectsVolume` และ `musicVolume` แล้ว ค่าถูกบันทึกใน browser
 - ห้ามสร้าง slider, `localStorage` key หรือ Sound Manager ชุดที่สอง
 - ใช้ `src/shared/sound/gameSound.ts` เท่านั้น เพราะ file นี้นำค่า slider ไปคูณ volume ให้อัตโนมัติ
-- ตอนนี้ยังไม่มีไฟล์เสียงจริงในโปรเจกต์ จึงเป็นหน้าที่ของงานนี้ที่จะเพิ่ม asset และผูก event ที่เหมาะสม
+- ตอนนี้มี `assets/global/sounds/click.wav` เป็นเสียง global สำหรับทุก Screen
+- มี `assets/acts/act-0/sounds/ambience.wav` เป็นเสียง local ของ Act 0
+- ทุก Screen เปิด global click แล้ว; Screen 1 เริ่ม ambience จากการกดครั้งแรกของผู้เล่น
+- Screen 2–4 ยังไม่มีเสียง local เพื่อให้เจ้าของโปรเจกต์เพิ่มและฝึกทำต่อเอง
+- อย่าเปลี่ยนหรือลบเสียงที่มีอยู่โดยไม่ขออนุญาต ให้เพิ่มเสียงใหม่ตามความจำเป็น
+- ห้ามสร้าง script สำหรับผลิตเสียงไว้ใน `tools/`; การสร้างหรือเลือกเสียงเป็นหน้าที่ AI และผลลัพธ์สุดท้ายต้องเป็น asset ที่พร้อมใช้เท่านั้น
 
 ## ขอบเขตที่ทำได้
 
@@ -36,12 +41,14 @@
 
 ```text
 assets/
+  global/
+    sounds/
+      click.wav               # ทุก click/tap ในเกม
   acts/
     act-0/
       sounds/
-        balloon-click.ogg
-        balloon-pop.ogg
-        ambience.ogg
+        ambience.wav           # บรรยากาศเฉพาะ Act
+        balloon-pop.ogg        # ตัวอย่างเสียงเฉพาะ Act ในอนาคต
 ```
 
 เก็บต้นฉบับคุณภาพสูงแยกจากเกม เช่น `sound-source/acts/act-0/` ไม่ปะปนกับ `assets/`
@@ -50,28 +57,32 @@ assets/
 สร้างรายการ path ของเสียงของ Act เพิ่มอีกหนึ่งไฟล์:
 
 ```ts
-// src/acts/act-0/sounds.ts
+// src/acts/act-0/sounds.ts: เก็บเฉพาะเสียงของ Act นี้
 const ROOT = 'acts/act-0/sounds';
 
 export const act0Sounds = {
-  balloonClick: `${ROOT}/balloon-click.ogg`,
-  balloonPop: `${ROOT}/balloon-pop.ogg`,
-  ambience: `${ROOT}/ambience.ogg`,
+  ambience: `${ROOT}/ambience.wav`,
 } as const;
 ```
+
+หากเสียงใช้เฉพาะ Screen เดียว ให้ประกาศ key และโหลดไว้ใน Screen นั้นก่อน
+ย้ายไป `shared/` เฉพาะเมื่อมีตั้งแต่ 2 Screen ใช้เสียงและ logic แบบเดียวกันจริง
+
+เสียง global มี key และ helper กลางอยู่ที่ `src/shared/sound/globalSoundAssets.ts` และ
+`src/shared/sound/clickFeedback.ts` แล้ว ห้ามโหลดหรือเล่น click นี้ซ้ำใน object เฉพาะชิ้น
 
 ## กฎการเล่นเสียง
 
 - โหลดเสียงใน `preload()` ด้วย key ที่ชัดเจนและไม่ซ้ำ เช่น:
 
   ```ts
-  this.load.audio('act0-balloon-click', act0Sounds.balloonClick);
+  this.load.audio('act0-ambience', act0Sounds.ambience);
   ```
 
 - SFX สั้นใช้ `gameSound.playEffect()` เมื่อ event สำเร็จเพียงครั้งเดียว:
 
   ```ts
-  gameSound.playEffect(this, 'act0-balloon-click', { volume: 0.5 });
+  gameSound.playEffect(this, 'act0-pop', { volume: 0.5 });
   ```
 
 - BGM/ambience ใช้ `gameSound.playMusic()` เท่านั้น:

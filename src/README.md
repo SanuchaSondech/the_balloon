@@ -33,7 +33,8 @@ src/
 - เปิด/ปิดภาพเคลื่อนไหว: หยุด loop ภาพ, fade, typewriter และ transition ที่ใช้ helper กลาง
 - ไทย / English: dialog ถัดไปจะใช้ภาษาที่เลือก
 
-ระบบเสียงอยู่ใน `shared/sound/gameSound.ts` แม้ตอนนี้เกมยังไม่มีไฟล์เสียงจริง
+ระบบเสียงแบ่งเป็น 2 ระดับ: `assets/global/sounds/` สำหรับเสียงที่ทุก Screen ใช้ร่วมกัน เช่น click และ `assets/acts/act-x/sounds/` สำหรับเสียงเฉพาะ Act เช่น ambience
+ปัจจุบันทุก Screen มี global click ส่วน Screen 1 มี ambience เป็นตัวอย่างของเสียง local
 เมื่อเพิ่มเสียง ให้เล่นผ่าน `gameSound.playEffect()` หรือ `gameSound.playMusic()` เพื่อให้ slider มีผลเสมอ
 รายละเอียดสำหรับ AI ที่รับงานเสียงโดยเฉพาะอยู่ใน `../.agents/sound-agents.md`
 
@@ -49,10 +50,13 @@ src/
 gameDebug.report();
 gameDebug.listObjects();
 gameDebug.listScenes();
+gameDebug.goTo('act-1-screen-1');
 ```
 
 คำสั่งเหล่านี้มีเฉพาะตอนพัฒนา ใช้ดู object ที่ยังอยู่ใน Scene และจำนวน
 tween ที่ทำงานอยู่ เพื่อช่วยหา object ที่ลืม `destroy()` หลังใช้งาน
+`gameDebug.goTo('scene-key')` ใช้เปลี่ยนไปยัง Scene ที่ลงทะเบียนไว้ใน `src/game/config.ts`
+โดยตรงจาก console เช่น `gameDebug.goTo('act-0-screen-4')`
 
 ## เงา hover
 

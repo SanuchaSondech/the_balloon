@@ -215,3 +215,86 @@ Use its x/y as a reference when writing manual positions in `layout.ts`.
 | `acts/act-0/screens/screen-4/player.webp` | 1920 × 1080 | 813, 586 | 296 × 381 |
 | `acts/act-0/screens/screen-4/player0.webp` | 1920 × 1080 | 647, 363 | 648 × 717 |
 | `acts/act-0/screens/screen-4/player1.webp` | 1920 × 1080 | 675, 374 | 568 × 706 |
+
+## Run: 2026-07-14 22:47:45
+
+| File | Original canvas | Cropped x, y | Cropped size |
+| --- | --- | --- | --- |
+| `acts/act-0/background/background0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/background/background1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/background/background2.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-1/balloon.webp` | 1920 × 1080 | 1022, 130 | 225 × 872 |
+| `acts/act-0/screens/screen-1/game-name.webp` | 1920 × 1080 | 327, 39 | 1332 × 405 |
+| `acts/act-0/screens/screen-1/player.webp` | 1920 × 1080 | 701, 493 | 594 × 587 |
+| `acts/act-0/screens/screen-2/balloon-bottom.webp` | 1920 × 1080 | 558, 225 | 40 × 206 |
+| `acts/act-0/screens/screen-2/balloon-top.webp` | 1920 × 1080 | 510, 104 | 130 × 144 |
+| `acts/act-0/screens/screen-2/one-1.webp` | 1920 × 1080 | 1595, 727 | 155 × 321 |
+| `acts/act-0/screens/screen-2/player-end.webp` | 1920 × 1080 | 360, 255 | 241 × 293 |
+| `acts/act-0/screens/screen-2/player-start.webp` | 1920 × 1080 | 326, 237 | 283 × 297 |
+| `acts/act-0/screens/screen-2/river0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-2/river1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-3/balloon-1.webp` | 1920 × 1080 | 886, 138 | 144 × 362 |
+| `acts/act-0/screens/screen-3/balloon-2.webp` | 1920 × 1080 | 257, 282 | 125 × 321 |
+| `acts/act-0/screens/screen-3/balloon-3.webp` | 1920 × 1080 | 1078, 541 | 135 × 326 |
+| `acts/act-0/screens/screen-3/balloon-4.webp` | 1920 × 1080 | 497, 47 | 163 × 375 |
+| `acts/act-0/screens/screen-3/balloon-5.webp` | 1920 × 1080 | 1447, 697 | 139 × 339 |
+| `acts/act-0/screens/screen-3/cliff.webp` | 1920 × 1080 | 1291, 294 | 629 × 601 |
+| `acts/act-0/screens/screen-3/player.webp` | 1920 × 1080 | 510, 658 | 380 × 379 |
+| `acts/act-0/screens/screen-4/balloon-bottom.webp` | 1920 × 1080 | 1029, 508 | 38 × 195 |
+| `acts/act-0/screens/screen-4/balloon-top.webp` | 1920 × 1080 | 982, 368 | 137 × 153 |
+| `acts/act-0/screens/screen-4/boom0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/boom1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/ones.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/overRed.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/player.webp` | 1920 × 1080 | 813, 586 | 296 × 381 |
+| `acts/act-0/screens/screen-4/player0.webp` | 1920 × 1080 | 647, 363 | 648 × 717 |
+| `acts/act-0/screens/screen-4/player1.webp` | 1920 × 1080 | 675, 374 | 568 × 706 |
+| `acts/act-1/screens/screen-1/clock.webp` | 1920 × 1080 | 615, 149 | 714 × 812 |
+| `acts/act-1/screens/screen-1/effect001.webp` | 1920 × 1080 | 378, 45 | 1164 × 740 |
+| `acts/act-1/screens/screen-1/ending_1.webp` | 1920 × 1080 | 407, 179 | 1104 × 748 |
+| `acts/act-1/screens/screen-1/pillow.webp` | 1920 × 1080 | 366, 91 | 1343 × 731 |
+| `acts/act-1/screens/screen-1/player0.webp` | 1920 × 1080 | 427, 180 | 1120 × 900 |
+| `acts/act-1/screens/screen-1/player1.webp` | 1920 × 1080 | 451, 161 | 1119 × 919 |
+| `acts/act-1/screens/screen-2/door.webp` | 1920 × 1080 | 201, 173 | 478 × 647 |
+| `acts/act-1/screens/screen-2/player.webp` | 1920 × 1080 | 1211, 456 | 398 × 624 |
+
+## Run: 2026-07-14 22:49:01
+
+| File | Original canvas | Cropped x, y | Cropped size |
+| --- | --- | --- | --- |
+| `acts/act-0/screens/screen-1/balloon.webp` | 1920 × 1080 | 1022, 130 | 225 × 872 |
+| `acts/act-0/screens/screen-1/game-name.webp` | 1920 × 1080 | 327, 39 | 1332 × 405 |
+| `acts/act-0/screens/screen-1/player.webp` | 1920 × 1080 | 701, 493 | 594 × 587 |
+| `acts/act-0/screens/screen-2/balloon-bottom.webp` | 1920 × 1080 | 558, 225 | 40 × 206 |
+| `acts/act-0/screens/screen-2/balloon-top.webp` | 1920 × 1080 | 510, 104 | 130 × 144 |
+| `acts/act-0/screens/screen-2/one-1.webp` | 1920 × 1080 | 1595, 727 | 155 × 321 |
+| `acts/act-0/screens/screen-2/player-end.webp` | 1920 × 1080 | 360, 255 | 241 × 293 |
+| `acts/act-0/screens/screen-2/player-start.webp` | 1920 × 1080 | 326, 237 | 283 × 297 |
+| `acts/act-0/screens/screen-2/river0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-2/river1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-3/balloon-1.webp` | 1920 × 1080 | 886, 138 | 144 × 362 |
+| `acts/act-0/screens/screen-3/balloon-2.webp` | 1920 × 1080 | 257, 282 | 125 × 321 |
+| `acts/act-0/screens/screen-3/balloon-3.webp` | 1920 × 1080 | 1078, 541 | 135 × 326 |
+| `acts/act-0/screens/screen-3/balloon-4.webp` | 1920 × 1080 | 497, 47 | 163 × 375 |
+| `acts/act-0/screens/screen-3/balloon-5.webp` | 1920 × 1080 | 1447, 697 | 139 × 339 |
+| `acts/act-0/screens/screen-3/cliff.webp` | 1920 × 1080 | 1291, 294 | 629 × 601 |
+| `acts/act-0/screens/screen-3/player.webp` | 1920 × 1080 | 510, 658 | 380 × 379 |
+| `acts/act-0/screens/screen-4/balloon-bottom.webp` | 1920 × 1080 | 1029, 508 | 38 × 195 |
+| `acts/act-0/screens/screen-4/balloon-top.webp` | 1920 × 1080 | 982, 368 | 137 × 153 |
+| `acts/act-0/screens/screen-4/boom0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/boom1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/ones.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/overRed.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-0/screens/screen-4/player.webp` | 1920 × 1080 | 813, 586 | 296 × 381 |
+| `acts/act-0/screens/screen-4/player0.webp` | 1920 × 1080 | 647, 363 | 648 × 717 |
+| `acts/act-0/screens/screen-4/player1.webp` | 1920 × 1080 | 675, 374 | 568 × 706 |
+| `acts/act-1/background/background0.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-1/background/background1.webp` | 1920 × 1080 | 0, 0 | 1920 × 1080 |
+| `acts/act-1/screens/screen-1/clock.webp` | 1920 × 1080 | 615, 149 | 714 × 812 |
+| `acts/act-1/screens/screen-1/effect001.webp` | 1920 × 1080 | 378, 45 | 1164 × 740 |
+| `acts/act-1/screens/screen-1/ending_1.webp` | 1920 × 1080 | 407, 179 | 1104 × 748 |
+| `acts/act-1/screens/screen-1/pillow.webp` | 1920 × 1080 | 366, 91 | 1343 × 731 |
+| `acts/act-1/screens/screen-1/player0.webp` | 1920 × 1080 | 427, 180 | 1120 × 900 |
+| `acts/act-1/screens/screen-1/player1.webp` | 1920 × 1080 | 451, 161 | 1119 × 919 |
+| `acts/act-1/screens/screen-2/door.webp` | 1920 × 1080 | 201, 173 | 478 × 647 |
+| `acts/act-1/screens/screen-2/player.webp` | 1920 × 1080 | 1211, 456 | 398 × 624 |

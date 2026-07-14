@@ -2,12 +2,18 @@ import Phaser from 'phaser';
 import { act0Background } from '../background';
 import { playFrameLoop } from '../../../shared/animations/playFrameLoop';
 import { getAnimationDuration } from '../../../shared/settings/gameSettings';
+import {
+  enableGlobalClickSound,
+  loadGlobalClickSound,
+} from '../../../shared/sound/clickFeedback';
 import { createLayoutImage } from '../../../shared/images/createLayoutImage';
 import { transitionWithFade } from '../../../shared/navigation/transitionWithFade';
 import { enableClick } from '../../../shared/interactions/click';
 import { enableHoverShadow } from '../../../shared/interactions/hover';
 import { NormalDialogController } from '../../../shared/dialogs/normal';
 import { getActTexts } from '../texts';
+import { act0Sounds } from '../sounds';
+import { gameSound } from '../../../shared/sound/gameSound';
 import { screen1Assets } from './assets';
 import { screen1Layout } from './layout';
 
@@ -18,6 +24,10 @@ export const textureKeys = {
   player: 'act0-screen1-player',
   balloon: 'act0-screen1-balloon',
   balloonHover: 'act0-screen1-balloon-hover',
+} as const;
+
+export const audioKeys = {
+  ambience: 'act0-ambience',
 } as const;
 
 export class Screen1Scene extends Phaser.Scene {
@@ -36,15 +46,19 @@ export class Screen1Scene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadGlobalClickSound(this);
     this.load.image(textureKeys.background, act0Background[0]);
     this.load.image(textureKeys.background1, act0Background[1]);
     this.load.image(textureKeys.gameName, screen1Assets.gameName);
     this.load.image(textureKeys.player, screen1Assets.player);
     this.load.image(textureKeys.balloon, screen1Assets.balloon);
     this.load.image(textureKeys.balloonHover, screen1Assets.balloonHover);
+
+    this.load.audio(audioKeys.ambience, act0Sounds.ambience);
   }
 
   create(): void {
+    enableGlobalClickSound(this);
     const background = createLayoutImage(
       this,
       textureKeys.background,
@@ -55,6 +69,7 @@ export class Screen1Scene extends Phaser.Scene {
     this.createGameName();
     this.createPlayer();
     this.createBalloon();
+    this.input.once('pointerdown', this.startAmbience, this);
     this.dialogBox.blockInput();
     this.time.delayedCall(1000, this.createDialogBox, [], this);
   }
@@ -93,6 +108,10 @@ export class Screen1Scene extends Phaser.Scene {
     this.balloon = createLayoutImage(this, textureKeys.balloon, screen1Layout.balloon);
     enableClick(this.balloon, this.startBalloonFlight, this);
     enableHoverShadow(this, this.balloon, this.balloonHover, { color: 0x8b0000 });
+  }
+
+  private startAmbience(): void {
+    gameSound.playMusic(this, audioKeys.ambience, { volume: 0.2 });
   }
 
   private startBalloonFlight(): void {
